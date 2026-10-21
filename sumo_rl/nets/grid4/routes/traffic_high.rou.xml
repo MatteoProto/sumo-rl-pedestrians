@@ -1,0 +1,204 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+
+<routes>
+
+    <!-- ========================================= -->
+    <!-- SCENARIO: TRAFFICO INTENSO                -->
+    <!-- Durata: 3600 secondi                      -->
+    <!-- Rete: grid4.net.xml                       -->
+    <!-- ========================================= -->
+
+    <!-- Distribuzione delle tipologie di veicolo -->
+    <!-- Definizioni dei tipi nel file vtypes.xml -->
+
+    <vTypeDistribution
+        id="normal_mix"
+        vTypes="auto_normale auto_aggressivo auto_prudente camion moto"
+        probabilities="0.68 0.12 0.10 0.06 0.04"/>
+
+    <!-- ========================================= -->
+    <!-- PERCORSI: OVEST                           -->
+    <!-- ========================================= -->
+
+    <routeDistribution id="routes_W_NW">
+        <route id="W_NW_S" probability="0.60"
+               edges="e_W_NW_TL_NW e_TL_NW_TL_NE e_TL_NE_E_NE"/>
+        <route id="W_NW_L" probability="0.20"
+               edges="e_W_NW_TL_NW e_TL_NW_N_NW"/>
+        <route id="W_NW_R" probability="0.20"
+               edges="e_W_NW_TL_NW e_TL_NW_TL_SW e_TL_SW_S_SW"/>
+    </routeDistribution>
+
+    <routeDistribution id="routes_W_SW">
+        <route id="W_SW_S" probability="0.60"
+               edges="e_W_SW_TL_SW e_TL_SW_TL_SE e_TL_SE_E_SE"/>
+        <route id="W_SW_L" probability="0.20"
+               edges="e_W_SW_TL_SW e_TL_SW_TL_NW e_TL_NW_N_NW"/>
+        <route id="W_SW_R" probability="0.20"
+               edges="e_W_SW_TL_SW e_TL_SW_S_SW"/>
+    </routeDistribution>
+
+    <!-- ========================================= -->
+    <!-- PERCORSI: EST                             -->
+    <!-- ========================================= -->
+
+    <routeDistribution id="routes_E_NE">
+        <route id="E_NE_S" probability="0.60"
+               edges="e_E_NE_TL_NE e_TL_NE_TL_NW e_TL_NW_W_NW"/>
+        <route id="E_NE_L" probability="0.20"
+               edges="e_E_NE_TL_NE e_TL_NE_TL_SE e_TL_SE_S_SE"/>
+        <route id="E_NE_R" probability="0.20"
+               edges="e_E_NE_TL_NE e_TL_NE_N_NE"/>
+    </routeDistribution>
+
+    <routeDistribution id="routes_E_SE">
+        <route id="E_SE_S" probability="0.60"
+               edges="e_E_SE_TL_SE e_TL_SE_TL_SW e_TL_SW_W_SW"/>
+        <route id="E_SE_L" probability="0.20"
+               edges="e_E_SE_TL_SE e_TL_SE_S_SE"/>
+        <route id="E_SE_R" probability="0.20"
+               edges="e_E_SE_TL_SE e_TL_SE_TL_NE e_TL_NE_N_NE"/>
+    </routeDistribution>
+
+    <!-- ========================================= -->
+    <!-- PERCORSI: NORD                            -->
+    <!-- ========================================= -->
+
+    <routeDistribution id="routes_N_NW">
+        <route id="N_NW_S" probability="0.60"
+               edges="e_N_NW_TL_NW e_TL_NW_TL_SW e_TL_SW_S_SW"/>
+        <route id="N_NW_L" probability="0.20"
+               edges="e_N_NW_TL_NW e_TL_NW_TL_NE e_TL_NE_E_NE"/>
+        <route id="N_NW_R" probability="0.20"
+               edges="e_N_NW_TL_NW e_TL_NW_W_NW"/>
+    </routeDistribution>
+
+    <routeDistribution id="routes_N_NE">
+        <route id="N_NE_S" probability="0.60"
+               edges="e_N_NE_TL_NE e_TL_NE_TL_SE e_TL_SE_S_SE"/>
+        <route id="N_NE_L" probability="0.20"
+               edges="e_N_NE_TL_NE e_TL_NE_E_NE"/>
+        <route id="N_NE_R" probability="0.20"
+               edges="e_N_NE_TL_NE e_TL_NE_TL_NW e_TL_NW_W_NW"/>
+    </routeDistribution>
+
+    <!-- ========================================= -->
+    <!-- PERCORSI: SUD                             -->
+    <!-- ========================================= -->
+
+    <routeDistribution id="routes_S_SW">
+        <route id="S_SW_S" probability="0.60"
+               edges="e_S_SW_TL_SW e_TL_SW_TL_NW e_TL_NW_N_NW"/>
+        <route id="S_SW_L" probability="0.20"
+               edges="e_S_SW_TL_SW e_TL_SW_W_SW"/>
+        <route id="S_SW_R" probability="0.20"
+               edges="e_S_SW_TL_SW e_TL_SW_TL_SE e_TL_SE_E_SE"/>
+    </routeDistribution>
+
+    <routeDistribution id="routes_S_SE">
+        <route id="S_SE_S" probability="0.60"
+               edges="e_S_SE_TL_SE e_TL_SE_TL_NE e_TL_NE_N_NE"/>
+        <route id="S_SE_L" probability="0.20"
+               edges="e_S_SE_TL_SE e_TL_SE_TL_SW e_TL_SW_W_SW"/>
+        <route id="S_SE_R" probability="0.20"
+               edges="e_S_SE_TL_SE e_TL_SE_E_SE"/>
+    </routeDistribution>
+
+    <!-- ========================================= -->
+    <!-- FLUSSI VEICOLARI                          -->
+    <!-- 520 veicoli/ora per ingresso              -->
+    <!-- ========================================= -->
+
+    <flow id="flow_W_NW" type="normal_mix" route="routes_W_NW"
+          begin="0" end="3600" vehsPerHour="520" departLane="best"/>
+
+    <flow id="flow_W_SW" type="normal_mix" route="routes_W_SW"
+          begin="0" end="3600" vehsPerHour="520" departLane="best"/>
+
+    <flow id="flow_E_NE" type="normal_mix" route="routes_E_NE"
+          begin="0" end="3600" vehsPerHour="520" departLane="best"/>
+
+    <flow id="flow_E_SE" type="normal_mix" route="routes_E_SE"
+          begin="0" end="3600" vehsPerHour="520" departLane="best"/>
+
+    <flow id="flow_N_NW" type="normal_mix" route="routes_N_NW"
+          begin="0" end="3600" vehsPerHour="520" departLane="best"/>
+
+    <flow id="flow_N_NE" type="normal_mix" route="routes_N_NE"
+          begin="0" end="3600" vehsPerHour="520" departLane="best"/>
+
+    <flow id="flow_S_SW" type="normal_mix" route="routes_S_SW"
+          begin="0" end="3600" vehsPerHour="520" departLane="best"/>
+
+    <flow id="flow_S_SE" type="normal_mix" route="routes_S_SE"
+          begin="0" end="3600" vehsPerHour="520" departLane="best"/>
+
+
+<!-- ========================================= -->
+<!-- FLUSSI PEDONALI: 4 INCROCI                -->
+<!-- 70 pedoni/ora per flusso                  -->
+<!-- Distribuzione: pedoni_mix                 -->
+<!-- ========================================= -->
+
+<!-- Incrocio Nord-Ovest -->
+
+<personFlow id="ped_NW_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_W_NW_TL_NW" to="e_TL_NW_TL_NE"/>
+</personFlow>
+<personFlow id="ped_NW_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_N_NW_TL_NW" to="e_TL_NW_TL_SW"/>
+</personFlow>
+<personFlow id="ped_NW_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_TL_NE_TL_NW" to="e_TL_NW_W_NW"/>
+</personFlow>
+<personFlow id="ped_NW_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_TL_SW_TL_NW" to="e_TL_NW_N_NW"/>
+</personFlow>
+
+<!-- Incrocio Nord-Est -->
+
+<personFlow id="ped_NE_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_TL_NW_TL_NE" to="e_TL_NE_E_NE"/>
+</personFlow>
+<personFlow id="ped_NE_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_N_NE_TL_NE" to="e_TL_NE_TL_SE"/>
+</personFlow>
+<personFlow id="ped_NE_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_E_NE_TL_NE" to="e_TL_NE_TL_NW"/>
+</personFlow>
+<personFlow id="ped_NE_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_TL_SE_TL_NE" to="e_TL_NE_N_NE"/>
+</personFlow>
+
+<!-- Incrocio Sud-Ovest -->
+
+<personFlow id="ped_SW_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_W_SW_TL_SW" to="e_TL_SW_TL_SE"/>
+</personFlow>
+<personFlow id="ped_SW_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_TL_NW_TL_SW" to="e_TL_SW_S_SW"/>
+</personFlow>
+<personFlow id="ped_SW_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_TL_SE_TL_SW" to="e_TL_SW_W_SW"/>
+</personFlow>
+<personFlow id="ped_SW_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_S_SW_TL_SW" to="e_TL_SW_TL_NW"/>
+</personFlow>
+
+<!-- Incrocio Sud-Est -->
+
+<personFlow id="ped_SE_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_TL_SW_TL_SE" to="e_TL_SE_E_SE"/>
+</personFlow>
+<personFlow id="ped_SE_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_TL_NE_TL_SE" to="e_TL_SE_S_SE"/>
+</personFlow>
+<personFlow id="ped_SE_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_E_SE_TL_SE" to="e_TL_SE_TL_SW"/>
+</personFlow>
+<personFlow id="ped_SE_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="70">
+    <walk from="e_S_SE_TL_SE" to="e_TL_SE_TL_NE"/>
+</personFlow>
+
+</routes>

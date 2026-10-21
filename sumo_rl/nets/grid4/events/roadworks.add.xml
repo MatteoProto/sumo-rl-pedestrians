@@ -1,0 +1,19 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<additional>
+
+    <!-- LAVORI STRADALI -->
+    <!-- Inizio: 600 s, fine: 2400 s -->
+    <!-- Chiusura corsia tra NW e NE -->
+
+    <rerouter id="roadworks_NW_NE"
+              edges="e_W_NW_TL_NW e_N_NW_TL_NW e_TL_SW_TL_NW"
+              probability="1.0">
+
+        <interval begin="600" end="2400">
+            <closingLaneReroute id="e_TL_NW_TL_NE_1"/>
+        </interval>
+
+    </rerouter>
+
+</additional>

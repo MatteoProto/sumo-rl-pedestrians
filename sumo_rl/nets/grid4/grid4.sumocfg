@@ -1,0 +1,57 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration>
+
+    <input>
+
+        <!-- ====================================== -->
+        <!-- RETE STRADALE                          -->
+        <!-- ====================================== -->
+
+        <net-file value="grid4.net.xml"/>
+
+
+        <!-- ====================================== -->
+        <!-- SCENARI DI TRAFFICO                    -->
+        <!-- Attivare una sola opzione             -->
+        <!-- ====================================== -->
+
+        <!-- Traffico normale (ATTIVO) -->
+        <route-files value="routes/traffic_normal.rou.xml"/>
+
+        <!-- Traffico intenso -->
+        <!-- <route-files value="routes/traffic_high.rou.xml"/> -->
+
+
+        <!-- ====================================== -->
+        <!-- TIPOLOGIE VEICOLI ED EVENTI           -->
+        <!-- Attivare una sola opzione             -->
+        <!-- ====================================== -->
+
+        <!-- Nessun evento (ATTIVO) -->
+        <additional-files value="vtypes.xml"/>
+
+        <!-- Scenario con incidente -->
+        <!-- <additional-files value="vtypes.xml,events/accident.add.xml"/> -->
+
+        <!-- Scenario con lavori stradali -->
+        <!-- <additional-files value="vtypes.xml,events/roadworks.add.xml"/> -->
+
+        <!-- Incidente e lavori contemporanei -->
+        <!-- <additional-files value="vtypes.xml,events/accident.add.xml,events/roadworks.add.xml"/> -->
+
+    </input>
+
+
+    <!-- ========================================== -->
+    <!-- PARAMETRI SIMULAZIONE                     -->
+    <!-- ========================================== -->
+
+    <time>
+        <begin value="0"/>
+        <end value="3600"/>
+        <step-length value="1"/>
+    </time>
+
+</configuration>

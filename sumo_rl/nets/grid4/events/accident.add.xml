@@ -1,0 +1,34 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<additional>
+
+    <!-- INCIDENTE STRADALE -->
+    <!-- Inizio previsto: 900 s -->
+    <!-- Durata: 600 s -->
+    <!-- Posizione: collegamento NW -> NE -->
+
+    <vType id="accident_car"
+           vClass="passenger"
+           length="5.0"
+           accel="2.6"
+           decel="4.5"
+           maxSpeed="13.89"
+           color="255,0,0"/>
+
+    <vehicle id="accident_01"
+             type="accident_car"
+             depart="900"
+             departLane="2"
+             departPos="stop"
+             departSpeed="0">
+
+        <route edges="e_TL_NW_TL_NE e_TL_NE_E_NE"/>
+
+        <stop lane="e_TL_NW_TL_NE_2"
+              endPos="90"
+              duration="600"
+              parking="false"/>
+
+    </vehicle>
+
+</additional>

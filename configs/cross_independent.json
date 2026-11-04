@@ -1,0 +1,76 @@
+{
+  "experiment": {
+    "name": "cross_independent",
+    "output_dir": "outputs/experiments"
+  },
+  "environment": {
+    "net_file": "sumo_rl/nets/cross.net.xml",
+    "route_files": {
+      "cross": "sumo_rl/nets/cross_flows.rou.xml"
+    },
+    "additional_files": [],
+    "event_generator": false,
+    "num_seconds": 3600,
+    "delta_time": 5,
+    "yellow_time": 2,
+    "min_green": 5,
+    "max_green": 50,
+    "use_gui": false,
+    "observation": "default",
+    "reward": {
+      "name": "queue_vehicle_pedestrian",
+      "vehicle_weight": 1.0,
+      "pedestrian_weight": 1.0,
+      "scale": 100.0
+    },
+    "red_guard": {
+      "enabled": false,
+      "max_red": 120,
+      "pedestrian_clearance_speed": 0.8
+    }
+  },
+  "algorithm": {
+    "name": "dqn",
+    "mode": "independent",
+    "hidden_sizes": [
+      64,
+      64
+    ],
+    "device": "cpu",
+    "learning_rate": 0.0005,
+    "gamma": 0.99,
+    "buffer_size": 20000
+  },
+  "training": {
+    "episodes": 120,
+    "seed": 123,
+    "batch_size": 64,
+    "train_every": 4,
+    "target_update_freq": 500,
+    "epsilon_start": 1.0,
+    "epsilon_min": 0.05,
+    "epsilon_decay": 0.9,
+    "checkpoint_every": 20,
+    "save_sim_csv": true,
+    "scenarios": [
+      "cross"
+    ]
+  },
+  "evaluation": {
+    "scenarios": [
+      "cross"
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "controllers": [
+      "model",
+      "fixed"
+    ],
+    "event_seeds": [
+      null
+    ]
+  }
+}

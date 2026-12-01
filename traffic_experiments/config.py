@@ -34,10 +34,8 @@ def validate_config(config: dict[str, Any]) -> None:
     env = config["environment"]
     if not env.get("net_file") or not env.get("route_files"):
         raise ValueError("environment.net_file and environment.route_files are required")
-    if env.get("observation", "default") not in ("default", "guard", "downstream"):
-        raise ValueError("Unknown observation; use default, guard, downstream")
-    if config["algorithm"].get("mode", "independent") not in ("independent", "shared"):
-        raise ValueError("algorithm.mode must be independent or shared")
+    if env.get("observation", "default") not in ("default", "guard", "downstream", "guard_downstream"):
+        raise ValueError("Unknown observation; use default, guard, downstream, guard_downstream")
     guard = env.get("red_guard", {})
     if guard.get("enabled", False) and env.get("observation") is None:
         raise ValueError("Choose an explicit observation class")

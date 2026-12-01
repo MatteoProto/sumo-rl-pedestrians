@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 from traffic_experiments.config import read_config, configuration_snapshot
-from traffic_experiments.testing.rollout import run_episode
+from traffic_experiments.core.rollout import run_episode
 
 
 def evaluate(run_directory: str | Path, *, tag="default", evaluation_config=None, scenarios=None, seeds=None, controllers=None,

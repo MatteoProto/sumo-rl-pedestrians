@@ -10,7 +10,10 @@ SUMMARY_METRICS = (
     "mean_active_vehicle_wait_s", "mean_active_pedestrian_wait_s",
     "mean_stopped_vehicles", "mean_stopped_pedestrians", "mean_vehicle_speed_m_s",
     "arrived_vehicles", "arrived_pedestrians", "teleported_vehicles",
-    "reward_total",
+    "reward_total", "vehicle_p95_wait_s",
+    "vehicle_max_wait_s",
+    "pedestrian_p95_wait_s",
+    "pedestrian_max_wait_s",
 )
 
 

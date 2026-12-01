@@ -72,16 +72,13 @@ class RedGuardObservationFunction(DefaultObservationFunction):
         return spaces.Box(low=np.zeros(size, dtype=np.float32), high=np.ones(size, dtype=np.float32))
 
 
-class RedGuardDownstreamObservationFunction(RedGuardObservationFunction):
-    """Append outgoing vehicle-lane densities to the state with service timers."""
+class _DownstreamObservationMixin:
+    """Append vehicle-lane downstream density after any base observation."""
 
     def __init__(self, ts: TrafficSignal):
         super().__init__(ts)
-        # TrafficSignal builds out_lanes from a set: sort for a stable feature
-        # order across episodes and between training and evaluation.
         self.outgoing_vehicle_lanes = sorted({
-            lane for lane in ts.out_lanes
-            if ts.out_lanes_type[lane] == "vehicle"
+            lane for lane in ts.out_lanes if ts.out_lanes_type[lane] == "vehicle"
         })
 
     def __call__(self) -> np.ndarray:
@@ -94,4 +91,13 @@ class RedGuardDownstreamObservationFunction(RedGuardObservationFunction):
 
     def observation_space(self) -> spaces.Box:
         size = super().observation_space().shape[0] + len(self.outgoing_vehicle_lanes)
-        return spaces.Box(low=np.zeros(size, dtype=np.float32), high=np.ones(size, dtype=np.float32))
+        return spaces.Box(low=np.zeros(size, dtype=np.float32),
+                          high=np.ones(size, dtype=np.float32), dtype=np.float32)
+
+
+class DownstreamObservationFunction(_DownstreamObservationMixin, DefaultObservationFunction):
+    """Default observation + downstream density, without Red Guard timers."""
+
+
+class RedGuardDownstreamObservationFunction(_DownstreamObservationMixin, RedGuardObservationFunction):
+    """Default observation + Red Guard timers + downstream density."""

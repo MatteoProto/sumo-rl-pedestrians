@@ -7,7 +7,7 @@ import random
 from pathlib import Path
 
 from traffic_experiments.config import read_config, fresh_run_directory, configuration_snapshot
-from traffic_experiments.testing.rollout import run_episode
+from traffic_experiments.core.rollout import run_episode
 
 
 def train(config_file: str | Path | dict) -> Path:

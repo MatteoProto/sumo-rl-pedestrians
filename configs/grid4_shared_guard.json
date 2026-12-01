@@ -42,17 +42,17 @@
     "device": "cpu",
     "learning_rate": 0.0005,
     "gamma": 0.99,
-    "buffer_size": 20000
-  },
-  "training": {
-    "episodes": 120,
-    "seed": 123,
+    "buffer_size": 20000,
     "batch_size": 64,
     "train_every": 4,
     "target_update_freq": 500,
     "epsilon_start": 1.0,
     "epsilon_min": 0.05,
-    "epsilon_decay": 0.9,
+    "epsilon_decay": 0.9
+  },
+  "training": {
+    "episodes": 120,
+    "seed": 123,
     "checkpoint_every": 20,
     "save_sim_csv": true,
     "scenarios": [

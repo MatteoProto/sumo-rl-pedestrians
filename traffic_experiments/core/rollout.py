@@ -8,10 +8,10 @@ from pathlib import Path
 
 import numpy as np
 
-from algorithms.registry import new_controller, spaces_from_env
-from traffic_experiments.environment.factory import (
-    create_environment, save_episode_metrics, save_guard_diagnostics, setup_after_reset,
-)
+from algorithms.registry import new_controller
+from traffic_experiments.environment.adapters import spaces_from_env
+from traffic_experiments.environment.factory import create_environment, setup_after_reset
+from traffic_experiments.evaluation.metrics import save_episode_metrics, save_guard_diagnostics
 
 
 def _summary(metrics):
@@ -57,7 +57,7 @@ def run_episode(cfg: dict, scenario: str, seed: int, prefix: Path,
         dims = spaces_from_env(env)
         if not fixed:
             if controller is None:
-                controller = new_controller(dims, cfg["algorithm"], cfg["training"])
+                controller = new_controller(dims, cfg["algorithm"])
                 if model_directory is not None:
                     controller.load(model_directory)
             elif controller.spaces != dims:
@@ -66,7 +66,7 @@ def run_episode(cfg: dict, scenario: str, seed: int, prefix: Path,
                         and set(controller.spaces.values()) == set(dims.values())):
                     raise ValueError(f"Observation/action spaces changed: {controller.spaces} -> {dims}")
                 if set(controller.spaces) != set(dims):
-                    controller = new_controller(dims, cfg["algorithm"], cfg["training"])
+                    controller = new_controller(dims, cfg["algorithm"])
                     if model_directory is None:
                         raise ValueError("For deployment to new intersections, supply model_directory")
                     controller.load(model_directory)
@@ -98,6 +98,20 @@ def run_episode(cfg: dict, scenario: str, seed: int, prefix: Path,
                   "guard_enabled": bool(cfg["environment"].get("red_guard", {}).get("enabled", False) and not fixed),
                   "decision_steps": decisions, "reward_total": sum(totals.values()),
                   **_summary(metrics)}
+        sim = env.unwrapped.env
+
+        for category, peaks in (
+            ("vehicle", sim.max_vehicle_wait_by_id),
+            ("pedestrian", sim.max_pedestrian_wait_by_id),
+        ):
+            values = np.array(list(peaks.values()), dtype=float)
+
+            result[f"{category}_p95_wait_s"] = (
+                float(np.percentile(values, 95)) if values.size else 0.0
+            )
+            result[f"{category}_max_wait_s"] = (
+                float(values.max()) if values.size else 0.0
+            )
         for agent, value in totals.items():
             result[f"reward_{agent}"] = value
         save_episode_metrics(env, prefix, enabled=not training or cfg["training"].get("save_sim_csv", True))

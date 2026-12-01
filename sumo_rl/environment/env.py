@@ -266,6 +266,8 @@ class SumoEnvironment(gym.Env):
             self.save_csv(self.out_csv_name, self.episode)
         self.episode += 1
         self.metrics = []
+        self.max_vehicle_wait_by_id = {}
+        self.max_pedestrian_wait_by_id = {}
 
         if seed is not None:
             self.sumo_seed = seed & 0x7FFFFFFF  # Ensure 32 bit non-negative seed
@@ -430,6 +432,13 @@ class SumoEnvironment(gym.Env):
         self.num_teleported_vehicles += self.sumo.simulation.getEndingTeleportNumber()
         self.num_arrived_pedestrians += self.sumo.simulation.getArrivedPersonNumber()
         self.num_departed_pedestrians += self.sumo.simulation.getDepartedPersonNumber()
+        for domain, peaks in (
+            (self.sumo.vehicle, self.max_vehicle_wait_by_id),
+            (self.sumo.person, self.max_pedestrian_wait_by_id),
+        ):
+            for user_id in domain.getIDList():
+                wait = float(domain.getWaitingTime(user_id))
+                peaks[user_id] = max(peaks.get(user_id, 0.0), wait)
 
     # Added for pedestrian support
     def _get_system_info(self):

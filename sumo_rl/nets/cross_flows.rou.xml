@@ -5,7 +5,7 @@
 -->
 <routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/routes_file.xsd">
-    <include href="vtypes.xml"/>
+    <include href="grid4/vtypes.xml"/>
 
     <!-- ===================== ROTTE ===================== -->
     <route id="r000_-E0_E1" edges="-E0 E1"/>

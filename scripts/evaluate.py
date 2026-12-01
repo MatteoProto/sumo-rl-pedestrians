@@ -1,6 +1,6 @@
 """python -m scripts.evaluate --run outputs/experiments/grid4_independent"""
 import argparse
-from traffic_experiments.evaluation.runner import evaluate
+from traffic_experiments.testing.runner import evaluate
 
 
 def main():

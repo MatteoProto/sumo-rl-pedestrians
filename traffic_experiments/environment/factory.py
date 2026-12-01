@@ -5,18 +5,18 @@ from pathlib import Path
 from typing import Any, Callable
 
 from traffic_experiments.config import project_path
-from traffic_experiments.rewards import resolve_reward
 
 
 def _observation_class(name: str):
     from sumo_rl.environment.observations import (
         DefaultObservationFunction, RedGuardObservationFunction,
-        RedGuardDownstreamObservationFunction,
+        DownstreamObservationFunction, RedGuardDownstreamObservationFunction,
     )
     return {
         "default": DefaultObservationFunction,
         "guard": RedGuardObservationFunction,
-        "downstream": RedGuardDownstreamObservationFunction,
+        "downstream": DownstreamObservationFunction,
+        "guard_downstream": RedGuardDownstreamObservationFunction,
     }[name]
 
 
@@ -24,9 +24,14 @@ def create_environment(cfg: dict, scenario: str, seed: int, prefix: Path,
                        fixed: bool = False, event_seed: int | None = None):
     """Return (parallel PettingZoo env, post-reset cleanup factory)."""
     from sumo_rl.environment.env import parallel_env
+    from sumo_rl.environment.rewards import resolve_reward
     ecfg = cfg["environment"]
     prefix.parent.mkdir(parents=True, exist_ok=True)
     net_file = project_path(ecfg["net_file"])
+    if fixed:
+        net_file = net_file.with_name(
+            net_file.name.replace(".net.xml", "_fixed.net.xml")
+        )
     route_file = project_path(ecfg["route_files"][scenario])
     for item in (net_file, route_file):
         if not item.is_file():
@@ -34,8 +39,6 @@ def create_environment(cfg: dict, scenario: str, seed: int, prefix: Path,
     additional_files = [str(project_path(f)) for f in ecfg.get("additional_files", [])]
     event_file = None
     if event_seed is not None:
-        # Event generator currently supports a grid4-like network with four TL_ IDs.
-        # Refuse misleading runs on unsupported networks instead of silently proceeding.
         if not ecfg.get("event_generator", False):
             raise ValueError("Road events not configured for this scenario")
         from features.road_events import create_event
@@ -92,14 +95,3 @@ def setup_after_reset(env, cfg: dict, event_file: str | None = None, fixed: bool
     observations = {agent: env.unwrapped.env.traffic_signals[agent].compute_observation()
                     for agent in env.agents}
     return observations, cleanup
-
-
-def save_episode_metrics(env, prefix: Path, enabled: bool):
-    if enabled:
-        env.unwrapped.env.save_csv(str(prefix), 1)
-
-
-def save_guard_diagnostics(env, prefix: Path):
-    for signal in env.unwrapped.env.traffic_signals.values():
-        if getattr(signal, "red_guard_enabled", False):
-            signal.save_red_guard(str(prefix) + f"_{signal.id}_guard")

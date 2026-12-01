@@ -1,6 +1,7 @@
-"""Only resolve reward settings; native rewards remain in SUMO-RL unchanged.
+"""Environment reward implementations and selection from experiment parameters.
 
-Optional custom callable rewards live here solely to keep the core byte-for-byte intact.
+Built-in reward functions are provided by TrafficSignal. Custom rewards here
+are callable functions accepted by its existing reward_fn interface.
 """
 from __future__ import annotations
 
@@ -67,7 +68,13 @@ def resolve_reward(config: dict) -> str | Callable:
         def reward(signal):
             return queue_long_wait_reward(signal, weight_v, weight_p, scale, gamma, reference)
         return reward
-    if name in {"diff-waiting-time", "queue", "average-speed", "pressure", "co2"}:
-        # Existing reward methods stay in sumo_rl.environment.traffic_signal.TrafficSignal.
+    if name in {
+            "diff-waiting-time",
+            "diff-quadratic-waiting-time",
+            "queue",
+            "average-speed",
+            "pressure",
+            "co2",
+        }:
         return name
     raise ValueError(f"Unknown reward {name!r}; register it in rewards.py")

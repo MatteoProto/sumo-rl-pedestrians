@@ -3,7 +3,7 @@ requires = ["setuptools >= 61.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sumo-rl"
+name = "sumo-rl-pedestrian-experiments"
 description="RL environments and learning code for traffic signal control in SUMO."
 readme = "README.md"
 requires-python = ">= 3.9"
@@ -19,7 +19,7 @@ dependencies = [
     'sumolib>=1.14.0',
     'traci>=1.14.0'
 ]
-dynamic = ["version"]
+version = "0.1.0"
 
 [project.optional-dependencies]
 # Update dependencies in `all` if any are added or removed
@@ -27,7 +27,8 @@ rendering = ["pyvirtualdisplay"]
 all = [
    "pyvirtualdisplay",
 ]
-testing = ["pytest ==7.1.3"]
+testing = ["pytest >=7.1.3"]
+experiments = ["torch>=2.0"]
 
 [project.urls]
 Homepage = "https://lucasalegre.github.io/sumo-rl"
@@ -39,7 +40,8 @@ Documentation = "https://lucasalegre.github.io/sumo-rl"
 include-package-data = true
 
 [tool.setuptools.packages.find]
-include = ["sumo_rl", "sumo_rl.*"]
+include = ["sumo_rl", "sumo_rl.*", "algorithms", "algorithms.*", "features", "features.*", "traffic_experiments", "traffic_experiments.*", "scripts", "scripts.*"]
+namespaces = true
 
 [tool.setuptools.package-data]
 "*" = ["*.xml", "*.sumocfg"]

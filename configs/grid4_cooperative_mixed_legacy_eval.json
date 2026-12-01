@@ -1,0 +1,84 @@
+{
+  "experiment": {
+    "name": "grid4_cooperative_mixed_legacy_eval",
+    "output_dir": "outputs/experiments"
+  },
+  "environment": {
+    "net_file": "sumo_rl/nets/grid4/grid4.net.xml",
+    "route_files": {
+      "normal": "sumo_rl/nets/grid4/routes/traffic_normal.rou.xml",
+      "high": "sumo_rl/nets/grid4/routes/traffic_high.rou.xml"
+    },
+    "additional_files": [
+      "sumo_rl/nets/grid4/vtypes.xml"
+    ],
+    "event_generator": true,
+    "num_seconds": 3600,
+    "delta_time": 5,
+    "yellow_time": 2,
+    "min_green": 5,
+    "max_green": 50,
+    "use_gui": false,
+    "observation": "guard",
+    "reward": {
+      "name": "diff-waiting-time"
+    },
+    "red_guard": {
+      "enabled": true,
+      "max_red": 120,
+      "pedestrian_clearance_speed": 0.8
+    }
+  },
+  "algorithm": {
+    "name": "dqn",
+    "mode": "independent",
+    "hidden_sizes": [
+      64,
+      64
+    ],
+    "device": "cpu",
+    "learning_rate": 0.0005,
+    "gamma": 0.99,
+    "buffer_size": 20000,
+    "batch_size": 64,
+    "train_every": 4,
+    "target_update_freq": 500,
+    "epsilon_start": 1.0,
+    "epsilon_min": 0.05,
+    "epsilon_decay": 0.9,
+    "shared_reward_weight": 0.5
+  },
+  "training": {
+    "episodes": 120,
+    "checkpoint_every": 20,
+    "save_sim_csv": true,
+    "scenarios": [
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "high",
+      "high",
+      "high",
+      "high"
+    ]
+  },
+  "evaluation": {
+    "scenarios": [
+      "high"
+    ],
+    "seeds": [
+      45
+    ],
+    "controllers": [
+      "model"
+    ],
+    "event_seeds": [
+      null
+    ]
+  },
+  "provenance": {
+    "purpose": "Evaluation settings for historical mixed-reward cooperative DQN weights; not a recovered training configuration.",
+    "training_random_seed": "Not recorded in the historical script."
+  }
+}

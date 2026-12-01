@@ -498,62 +498,68 @@
         <lane id="e_S_SE_TL_SE_2" index="2" disallow="pedestrian" speed="13.89" length="114.60" shape="101.60,-225.00 101.60,-110.40" />
     </edge>
     <tlLogic id="TL_NW" type="static" programID="0" offset="0">
-        <phase duration="20" state="rGGgrrrrrGGgrrrrrGrG" minDur="7" />
-        <phase duration="10" state="rGGgrrrrrGGgrrrrrrrr" />
-        <phase duration="25" state="rrrrrGGgrrrrrGGgGrGr" minDur="7" />
-        <phase duration="5" state="rrrrrGGgrrrrrGGgrrrr" />
-        <phase duration="20" state="gGGgrrrrrrrrrrrrrGrG" minDur="7" />
-        <phase duration="5" state="GGGGrrrrrrrrrrrrrrrr" />
-        <phase duration="25" state="rrrrgGGgrrrrrrrrGrGr" minDur="7" />
-        <phase duration="5" state="rrrrGGGGrrrrrrrrrrrr" />
-        <phase duration="20" state="rrrrrrrrgGGgrrrrrGrG" minDur="7" />
-        <phase duration="5" state="rrrrrrrrGGGGrrrrrrrr" />
-        <phase duration="25" state="rrrrrrrrrrrrgGGgGrGr" minDur="7" />
-        <phase duration="5" state="rrrrrrrrrrrrGGGGrrrr" />
-        <phase duration="30" state="GrrrGrrrGrrrGrrrrrrr" minDur="7" />
+        <!-- Fixed cycle: four main greens (30 s) and four transitions (5 s). -->
+        <!-- Pedestrian entry closes 35 s before the cross-axis green. -->
+        <!-- North-south: north right turn; parallel pedestrian entry open. -->
+        <phase duration="30" state="gGGgrrrrrGGgrrrrrGrG" />
+        <phase duration="5" state="yGGgrrrrrGGgrrrrrGrG" />
+        <!-- North-south: south right turn; pedestrian entry closed for clearance. -->
+        <phase duration="30" state="rGGgrrrrgGGgrrrrrrrr" />
+        <phase duration="5" state="ryyyrrrryyyyrrrrrrrr" />
+        <!-- East-west: east right turn; parallel pedestrian entry open. -->
+        <phase duration="30" state="rrrrgGGgrrrrrGGgGrGr" />
+        <phase duration="5" state="rrrryGGgrrrrrGGgGrGr" />
+        <!-- East-west: west right turn; pedestrian entry closed for clearance. -->
+        <phase duration="30" state="rrrrrGGgrrrrgGGgrrrr" />
+        <phase duration="5" state="rrrrryyyrrrryyyyrrrr" />
     </tlLogic>
     <tlLogic id="TL_NE" type="static" programID="0" offset="0">
-        <phase duration="20" state="rGGgrrrrrGGgrrrrrGrG" minDur="7" />
-        <phase duration="10" state="rGGgrrrrrGGgrrrrrrrr" />
-        <phase duration="25" state="rrrrrGGgrrrrrGGgGrGr" minDur="7" />
-        <phase duration="5" state="rrrrrGGgrrrrrGGgrrrr" />
-        <phase duration="20" state="gGGgrrrrrrrrrrrrrGrG" minDur="7" />
-        <phase duration="5" state="GGGGrrrrrrrrrrrrrrrr" />
-        <phase duration="25" state="rrrrgGGgrrrrrrrrGrGr" minDur="7" />
-        <phase duration="5" state="rrrrGGGGrrrrrrrrrrrr" />
-        <phase duration="20" state="rrrrrrrrgGGgrrrrrGrG" minDur="7" />
-        <phase duration="5" state="rrrrrrrrGGGGrrrrrrrr" />
-        <phase duration="25" state="rrrrrrrrrrrrgGGgGrGr" minDur="7" />
-        <phase duration="5" state="rrrrrrrrrrrrGGGGrrrr" />
-        <phase duration="30" state="GrrrGrrrGrrrGrrrrrrr" minDur="7" />
+        <!-- Fixed cycle: four main greens (30 s) and four transitions (5 s). -->
+        <!-- Pedestrian entry closes 35 s before the cross-axis green. -->
+        <!-- North-south: north right turn; parallel pedestrian entry open. -->
+        <phase duration="30" state="gGGgrrrrrGGgrrrrrGrG" />
+        <phase duration="5" state="yGGgrrrrrGGgrrrrrGrG" />
+        <!-- North-south: south right turn; pedestrian entry closed for clearance. -->
+        <phase duration="30" state="rGGgrrrrgGGgrrrrrrrr" />
+        <phase duration="5" state="ryyyrrrryyyyrrrrrrrr" />
+        <!-- East-west: east right turn; parallel pedestrian entry open. -->
+        <phase duration="30" state="rrrrgGGgrrrrrGGgGrGr" />
+        <phase duration="5" state="rrrryGGgrrrrrGGgGrGr" />
+        <!-- East-west: west right turn; pedestrian entry closed for clearance. -->
+        <phase duration="30" state="rrrrrGGgrrrrgGGgrrrr" />
+        <phase duration="5" state="rrrrryyyrrrryyyyrrrr" />
     </tlLogic>
     <tlLogic id="TL_SW" type="static" programID="0" offset="0">
-        <phase duration="20" state="rGGgrrrrrGGgrrrrrGrG" minDur="7" />
-        <phase duration="10" state="rGGgrrrrrGGgrrrrrrrr" />
-        <phase duration="25" state="rrrrrGGgrrrrrGGgGrGr" minDur="7" />
-        <phase duration="5" state="rrrrrGGgrrrrrGGgrrrr" />
-        <phase duration="20" state="gGGgrrrrrrrrrrrrrGrG" minDur="7" />
-        <phase duration="5" state="GGGGrrrrrrrrrrrrrrrr" />
-        <phase duration="25" state="rrrrgGGgrrrrrrrrGrGr" minDur="7" />
-        <phase duration="5" state="rrrrGGGGrrrrrrrrrrrr" />
-        <phase duration="20" state="rrrrrrrrgGGgrrrrrGrG" minDur="7" />
-        <phase duration="5" state="rrrrrrrrGGGGrrrrrrrr" />
-        <phase duration="25" state="rrrrrrrrrrrrgGGgGrGr" minDur="7" />
-        <phase duration="5" state="rrrrrrrrrrrrGGGGrrrr" />
-        <phase duration="30" state="GrrrGrrrGrrrGrrrrrrr" minDur="7" />
+        <!-- Fixed cycle: four main greens (30 s) and four transitions (5 s). -->
+        <!-- Pedestrian entry closes 35 s before the cross-axis green. -->
+        <!-- North-south: north right turn; parallel pedestrian entry open. -->
+        <phase duration="30" state="gGGgrrrrrGGgrrrrrGrG" />
+        <phase duration="5" state="yGGgrrrrrGGgrrrrrGrG" />
+        <!-- North-south: south right turn; pedestrian entry closed for clearance. -->
+        <phase duration="30" state="rGGgrrrrgGGgrrrrrrrr" />
+        <phase duration="5" state="ryyyrrrryyyyrrrrrrrr" />
+        <!-- East-west: east right turn; parallel pedestrian entry open. -->
+        <phase duration="30" state="rrrrgGGgrrrrrGGgGrGr" />
+        <phase duration="5" state="rrrryGGgrrrrrGGgGrGr" />
+        <!-- East-west: west right turn; pedestrian entry closed for clearance. -->
+        <phase duration="30" state="rrrrrGGgrrrrgGGgrrrr" />
+        <phase duration="5" state="rrrrryyyrrrryyyyrrrr" />
     </tlLogic>
     <tlLogic id="TL_SE" type="static" programID="0" offset="0">
-        <phase duration="30" state="gGGgrrrrrGGgrrrrrGrG" minDur="7" />
-        <phase duration="5"  state="yGGgrrrrrGGgrrrrrGrG" />
-
-        <phase duration="30" state="rGGgrrrrgGGgrrrrrGrG" minDur="7" />
-        <phase duration="5"  state="ryyyrrrryyyyrrrrryry" />
-
-        <phase duration="30" state="rrrrgGGgrrrrrGGgGrGr" minDur="7" />
-        <phase duration="5"  state="rrrryGGgrrrrrGGgGrGr" />
-
-        <phase duration="30" state="rrrrrGGgrrrrgGGgGrGr" minDur="7" />
-        <phase duration="5"  state="rrrrryyyrrrryyyyyryr" />
+        <!-- Fixed cycle: four main greens (30 s) and four transitions (5 s). -->
+        <!-- Pedestrian entry closes 35 s before the cross-axis green. -->
+        <!-- North-south: north right turn; parallel pedestrian entry open. -->
+        <phase duration="30" state="gGGgrrrrrGGgrrrrrGrG" />
+        <phase duration="5" state="yGGgrrrrrGGgrrrrrGrG" />
+        <!-- North-south: south right turn; pedestrian entry closed for clearance. -->
+        <phase duration="30" state="rGGgrrrrgGGgrrrrrrrr" />
+        <phase duration="5" state="ryyyrrrryyyyrrrrrrrr" />
+        <!-- East-west: east right turn; parallel pedestrian entry open. -->
+        <phase duration="30" state="rrrrgGGgrrrrrGGgGrGr" />
+        <phase duration="5" state="rrrryGGgrrrrrGGgGrGr" />
+        <!-- East-west: west right turn; pedestrian entry closed for clearance. -->
+        <phase duration="30" state="rrrrrGGgrrrrgGGgrrrr" />
+        <phase duration="5" state="rrrrryyyrrrryyyyrrrr" />
     </tlLogic>
     <junction id="TL_NW" type="traffic_light" x="-100.00" y="100.00" incLanes="e_N_NW_TL_NW_0 e_N_NW_TL_NW_1 e_N_NW_TL_NW_2 e_TL_NE_TL_NW_0 e_TL_NE_TL_NW_1 e_TL_NE_TL_NW_2 e_TL_SW_TL_NW_0 e_TL_SW_TL_NW_1 e_TL_SW_TL_NW_2 e_W_NW_TL_NW_0 e_W_NW_TL_NW_1 e_W_NW_TL_NW_2 :TL_NW_w1_0 :TL_NW_w2_0 :TL_NW_w3_0 :TL_NW_w0_0" intLanes=":TL_NW_16_0 :TL_NW_1_0 :TL_NW_1_1 :TL_NW_17_0 :TL_NW_18_0 :TL_NW_5_0 :TL_NW_5_1 :TL_NW_19_0 :TL_NW_20_0 :TL_NW_9_0 :TL_NW_9_1 :TL_NW_21_0 :TL_NW_22_0 :TL_NW_13_0 :TL_NW_13_1 :TL_NW_23_0 :TL_NW_c0_0 :TL_NW_c1_0 :TL_NW_c2_0 :TL_NW_c3_0" shape="-108.40,110.40 -91.60,110.40 -91.38,109.29 -91.10,108.90 -90.71,108.62 -90.21,108.46 -89.60,108.40 -89.60,91.60 -90.71,91.38 -91.10,91.10 -91.38,90.71 -91.54,90.21 -91.60,89.60 -108.40,89.60 -108.62,90.71 -108.90,91.10 -109.29,91.38 -109.79,91.54 -110.40,91.60 -110.40,108.40 -109.29,108.62 -108.90,108.90 -108.62,109.29 -108.46,109.79">
         <request index="0" response="10010000000000000000" foes="10010000100001100000" cont="1" />

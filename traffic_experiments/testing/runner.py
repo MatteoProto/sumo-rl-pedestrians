@@ -18,13 +18,29 @@ def evaluate(run_directory: str | Path, *, tag="default", evaluation_config=None
     the policy's observation distribution when guard timers were used in training.
     """
     directory = Path(run_directory).resolve()
-    cfg = read_config(directory / "config.json") if evaluation_config is None else read_config(evaluation_config)
-    # The trained model carries its input/output schema. A deployment config may
-    # select another network, but model.load will reject incompatible spaces.
-    if evaluation_config is not None:
-        training_cfg = read_config(directory / "config.json")
-        if cfg["algorithm"] != training_cfg["algorithm"]:
-            raise ValueError("Deployment config must preserve the training algorithm settings")
+    saved_config = directory / "config.json"
+    if saved_config.is_file():
+        cfg = read_config(saved_config) if evaluation_config is None else read_config(evaluation_config)
+        # Preserve the existing checks for experiments using the modular format.
+        if evaluation_config is not None:
+            training_cfg = read_config(saved_config)
+            if cfg["algorithm"] != training_cfg["algorithm"]:
+                raise ValueError("Deployment config must preserve the training algorithm settings")
+    else:
+        # Original DQN experiments saved separate .pth files, without config.json.
+        if evaluation_config is None:
+            raise FileNotFoundError(
+                f"No saved training configuration: {saved_config}. "
+                "For a legacy DQN experiment, supply its evaluation settings with --config."
+            )
+        cfg = read_config(evaluation_config)
+        if cfg["algorithm"].get("name") != "dqn" or cfg["algorithm"].get("mode", "independent") != "independent":
+            raise ValueError("Experiments without config.json must be legacy DQN with separate agent networks")
+        models = directory / "models"
+        if (models / "model.json").exists() or (models / "weights.pt").exists():
+            raise FileNotFoundError("Modular checkpoints require their saved training config.json")
+        if not models.is_dir() or not any(models.glob("*_dqn_model.pth")):
+            raise FileNotFoundError(f"No legacy DQN models found in {models}")
     eval_cfg = cfg["evaluation"]
     scenarios = list(scenarios if scenarios is not None else eval_cfg["scenarios"])
     seeds = [int(x) for x in (seeds if seeds is not None else eval_cfg["seeds"])]

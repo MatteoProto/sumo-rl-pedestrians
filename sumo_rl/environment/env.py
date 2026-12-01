@@ -81,7 +81,7 @@ class SumoEnvironment(gym.Env):
         ts_ids (Optional[List[str]]): List of traffic light IDs to be controlled by SUMO-RL. If None, all traffic lights in the simulation are controlled.
         fixed_ts (bool): If true, it will follow the phase configuration in the route_file and ignore the actions given in the :meth:`step` method.
         sumo_warnings (bool): If true, it will print SUMO warnings.
-        additional_sumo_cmd (str): Additional SUMO command line arguments.
+        additional_sumo_cmd (str/List[str]): Additional SUMO arguments; a list preserves paths containing spaces.
         render_mode (str): Mode of rendering. Can be 'human' or 'rgb_array'. Default: None
     """
 
@@ -118,7 +118,7 @@ class SumoEnvironment(gym.Env):
         ts_ids: Optional[List[str]] = None,
         fixed_ts: bool = False,
         sumo_warnings: bool = True,
-        additional_sumo_cmd: Optional[str] = None,
+        additional_sumo_cmd: Optional[Union[str, List[str]]] = None,
         render_mode: Optional[str] = None,
     ) -> None:
         """Initialize the environment."""
@@ -233,7 +233,12 @@ class SumoEnvironment(gym.Env):
         if not self.sumo_warnings:
             sumo_cmd.append("--no-warnings")
         if self.additional_sumo_cmd is not None:
-            sumo_cmd.extend(self.additional_sumo_cmd.split())
+            # Keep each list element intact, including paths containing spaces.
+            # Preserve the existing string interface used by older scripts.
+            additional_args = (self.additional_sumo_cmd.split()
+                               if isinstance(self.additional_sumo_cmd, str)
+                               else self.additional_sumo_cmd)
+            sumo_cmd.extend(additional_args)
         if self.use_gui or self.render_mode is not None:
             sumo_cmd.extend(["--start", "--quit-on-end"])
             if self.render_mode == "rgb_array":

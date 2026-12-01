@@ -50,9 +50,6 @@ def create_environment(cfg: dict, scenario: str, seed: int, prefix: Path,
     if event_file is not None:
         arguments += ["--stop-output", str(prefix.parent / "event_stops.xml"), "--device.rerouting.mode", "8"]
 
-    if any(any(char.isspace() for char in argument) for argument in arguments):
-        raise ValueError("SUMO input/output paths may not contain whitespace: the unchanged SUMO-RL core splits additional_sumo_cmd on spaces")
-
     env = parallel_env(
         net_file=str(net_file), route_file=str(route_file), out_csv_name=str(prefix),
         use_gui=bool(ecfg.get("use_gui", False)), fixed_ts=fixed,
@@ -65,7 +62,7 @@ def create_environment(cfg: dict, scenario: str, seed: int, prefix: Path,
         max_green=int(ecfg.get("max_green", 50)),
         observation_class=_observation_class(ecfg.get("observation", "default") if not fixed else "default"),
         reward_fn=resolve_reward(ecfg.get("reward", {"name": "queue"})),
-        additional_sumo_cmd=" ".join(arguments),
+        additional_sumo_cmd=arguments,
         sumo_warnings=bool(ecfg.get("sumo_warnings", False)),
     )
     return env, event_file

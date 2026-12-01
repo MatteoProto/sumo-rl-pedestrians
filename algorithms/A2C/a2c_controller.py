@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .base import Controller
+from ..base import Controller
 from .a2c import ActorCritic, select_action, update_network
 
 

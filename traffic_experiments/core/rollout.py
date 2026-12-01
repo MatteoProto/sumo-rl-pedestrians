@@ -47,7 +47,12 @@ def run_episode(cfg: dict, scenario: str, seed: int, prefix: Path,
     the returned controller into the next episode to continue learning.
     """
     prefix = Path(prefix)
+    spillback_config = cfg["environment"].get("spillback_guard", {})
+    use_spillback = bool(spillback_config.get("enabled", False) and not fixed)
+    if training and use_spillback:
+        raise ValueError("The spillback supervisor is an evaluation-only trial; do not enable it for training")
     env, event_file = create_environment(cfg, scenario, seed, prefix, fixed=fixed, event_seed=event_seed)
+    spillback = None
     cleanup = lambda: None
     action_log = []
     totals = {}
@@ -70,18 +75,26 @@ def run_episode(cfg: dict, scenario: str, seed: int, prefix: Path,
                     if model_directory is None:
                         raise ValueError("For deployment to new intersections, supply model_directory")
                     controller.load(model_directory)
+        if use_spillback:
+            from features.spillback_guard import SpillbackGuard
+            spillback = SpillbackGuard(env.unwrapped.env, spillback_config, prefix.parent)
         totals = {a: 0.0 for a in env.possible_agents}
         decisions = 0
         while env.agents:
             actions = {a: (0 if fixed else controller.act(a, state[a], explore=training))
                        for a in env.agents}
+            policy_actions = actions
+            if spillback is not None:
+                actions = spillback.filter_actions(policy_actions)
             next_state, rewards, terminated, truncated, info = env.step(actions)
+            if spillback is not None:
+                spillback.after_step()
             for agent, reward in rewards.items():
                 totals[agent] += float(reward)
             decisions += 1
             if record_actions:
                 action_log.extend({"step": decisions, "agent": a, "requested_action": v}
-                                  for a, v in actions.items())
+                                  for a, v in policy_actions.items())
             if training and not fixed:
                 transitions = {}
                 for a, action in actions.items():
@@ -99,6 +112,9 @@ def run_episode(cfg: dict, scenario: str, seed: int, prefix: Path,
                   "decision_steps": decisions, "reward_total": sum(totals.values()),
                   **_summary(metrics)}
         sim = env.unwrapped.env
+        result["spillback_enabled"] = spillback is not None
+        if spillback is not None:
+            result["spillback_interventions"] = spillback.interventions
 
         for category, peaks in (
             ("vehicle", sim.max_vehicle_wait_by_id),
@@ -123,7 +139,11 @@ def run_episode(cfg: dict, scenario: str, seed: int, prefix: Path,
         return controller, result
     finally:
         try:
-            save_guard_diagnostics(env, prefix)
+            try:
+                save_guard_diagnostics(env, prefix)
+            finally:
+                if spillback is not None:
+                    spillback.close()
         finally:
             try:
                 cleanup()

@@ -437,22 +437,36 @@ class SumoEnvironment(gym.Env):
         self.num_teleported_vehicles += self.sumo.simulation.getEndingTeleportNumber()
         self.num_arrived_pedestrians += self.sumo.simulation.getArrivedPersonNumber()
         self.num_departed_pedestrians += self.sumo.simulation.getDepartedPersonNumber()
-        for domain, peaks in (
-            (self.sumo.vehicle, self.max_vehicle_wait_by_id),
-            (self.sumo.person, self.max_pedestrian_wait_by_id),
+        self._step_vehicle_waits = {}
+        self._step_pedestrian_waits = {}
+
+        for domain, peaks, current_waits in (
+            (self.sumo.vehicle, self.max_vehicle_wait_by_id, self._step_vehicle_waits),
+            (self.sumo.person, self.max_pedestrian_wait_by_id, self._step_pedestrian_waits),
         ):
             for user_id in domain.getIDList():
                 wait = float(domain.getWaitingTime(user_id))
+                current_waits[user_id] = wait
                 peaks[user_id] = max(peaks.get(user_id, 0.0), wait)
 
     # Added for pedestrian support
     def _get_system_info(self):
-        vehicles = self.sumo.vehicle.getIDList()
-        pedestrians = self.sumo.person.getIDList()
+        vehicle_waits = getattr(self, "_step_vehicle_waits", None)
+        pedestrian_waits = getattr(self, "_step_pedestrian_waits", None)
+
+        vehicles = list(vehicle_waits) if vehicle_waits is not None else self.sumo.vehicle.getIDList()
+        pedestrians = list(pedestrian_waits) if pedestrian_waits is not None else self.sumo.person.getIDList()
         speeds = [self.sumo.vehicle.getSpeed(vehicle) for vehicle in vehicles]
         pedestrian_speeds = [self.sumo.person.getSpeed(pedestrian) for pedestrian in pedestrians]
-        waiting_times = [self.sumo.vehicle.getWaitingTime(vehicle) for vehicle in vehicles]
-        pedestrian_waiting_times = [self.sumo.person.getWaitingTime(pedestrian) for pedestrian in pedestrians]
+        waiting_times = (
+            list(vehicle_waits.values()) if vehicle_waits is not None
+            else [self.sumo.vehicle.getWaitingTime(vehicle) for vehicle in vehicles]
+        )
+
+        pedestrian_waiting_times = (
+            list(pedestrian_waits.values()) if pedestrian_waits is not None
+            else [self.sumo.person.getWaitingTime(pedestrian) for pedestrian in pedestrians]
+        )
         num_backlogged_vehicles = len(self.sumo.simulation.getPendingVehicles())
         return {
             "system_total_running": len(vehicles),

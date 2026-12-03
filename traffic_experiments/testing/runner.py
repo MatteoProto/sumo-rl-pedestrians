@@ -10,14 +10,24 @@ from traffic_experiments.config import read_config, configuration_snapshot
 from traffic_experiments.core.rollout import run_episode
 
 
-def evaluate(run_directory: str | Path, *, tag="default", evaluation_config=None, scenarios=None, seeds=None, controllers=None,
-             event_seeds=None, guard_enabled=None, record_actions=False) -> Path:
+def evaluate(run_directory: str | Path, *, tag="default",
+             evaluation_config=None, scenarios=None, seeds=None,
+             controllers=None, event_seeds=None, guard_enabled=None,
+             record_actions=False, model_directory=None) -> Path:
     """Evaluation defaults are read from the exact saved training config.
 
     Override guard_enabled only for intentional ablations. These runs change
     the policy's observation distribution when guard timers were used in training.
     """
     directory = Path(run_directory).resolve()
+    selected_model_dir = (
+    Path(model_directory).resolve()
+        if model_directory is not None
+        else directory / "models"
+    )
+
+    if model_directory is not None and not (selected_model_dir / "weights.pt").is_file():
+        raise FileNotFoundError(f"Checkpoint non trovato: {selected_model_dir}")
     saved_config = directory / "config.json"
     if saved_config.is_file():
         cfg = read_config(saved_config) if evaluation_config is None else read_config(evaluation_config)
@@ -71,7 +81,7 @@ def evaluate(run_directory: str | Path, *, tag="default", evaluation_config=None
                         cfg, scenario, seed, prefix,
                         training=False, fixed=(selected == "fixed"),
                         event_seed=event_seed,
-                        model_directory=(directory / "models") if selected == "model" else None,
+                        model_directory=selected_model_dir if selected == "model" else None,
                         record_actions=record_actions,
                     )
                     result["controller"] = selected

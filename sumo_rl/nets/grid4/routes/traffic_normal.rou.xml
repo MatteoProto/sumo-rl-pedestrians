@@ -135,7 +135,7 @@
 
     <!-- ========================================= -->
     <!-- FLUSSI PEDONALI: 4 INCROCI                -->
-    <!-- 35 pedoni/ora per flusso                  -->
+    <!-- 130 pedoni/ora per flusso                  -->
     <!-- ========================================= -->
 
     
@@ -143,61 +143,61 @@
 
     <!-- Incrocio Nord-Ovest -->
 
-    <personFlow id="ped_NW_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_NW_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_W_NW_TL_NW" to="e_TL_NW_TL_NE"/>
     </personFlow>
-    <personFlow id="ped_NW_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_NW_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_N_NW_TL_NW" to="e_TL_NW_TL_SW"/>
     </personFlow>
-    <personFlow id="ped_NW_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_NW_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_TL_NE_TL_NW" to="e_TL_NW_W_NW"/>
     </personFlow>
-    <personFlow id="ped_NW_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_NW_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_TL_SW_TL_NW" to="e_TL_NW_N_NW"/>
     </personFlow>
 
     <!-- Incrocio Nord-Est -->
 
-    <personFlow id="ped_NE_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_NE_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_TL_NW_TL_NE" to="e_TL_NE_E_NE"/>
     </personFlow>
-    <personFlow id="ped_NE_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_NE_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_N_NE_TL_NE" to="e_TL_NE_TL_SE"/>
     </personFlow>
-    <personFlow id="ped_NE_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_NE_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_E_NE_TL_NE" to="e_TL_NE_TL_NW"/>
     </personFlow>
-    <personFlow id="ped_NE_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_NE_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_TL_SE_TL_NE" to="e_TL_NE_N_NE"/>
     </personFlow>
 
     <!-- Incrocio Sud-Ovest -->
 
-    <personFlow id="ped_SW_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_SW_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_W_SW_TL_SW" to="e_TL_SW_TL_SE"/>
     </personFlow>
-    <personFlow id="ped_SW_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_SW_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_TL_NW_TL_SW" to="e_TL_SW_S_SW"/>
     </personFlow>
-    <personFlow id="ped_SW_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_SW_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_TL_SE_TL_SW" to="e_TL_SW_W_SW"/>
     </personFlow>
-    <personFlow id="ped_SW_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_SW_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_S_SW_TL_SW" to="e_TL_SW_TL_NW"/>
     </personFlow>
 
     <!-- Incrocio Sud-Est -->
 
-    <personFlow id="ped_SE_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_SE_W" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_TL_SW_TL_SE" to="e_TL_SE_E_SE"/>
     </personFlow>
-    <personFlow id="ped_SE_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_SE_N" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_TL_NE_TL_SE" to="e_TL_SE_S_SE"/>
     </personFlow>
-    <personFlow id="ped_SE_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_SE_E" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_E_SE_TL_SE" to="e_TL_SE_TL_SW"/>
     </personFlow>
-    <personFlow id="ped_SE_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="35">
+    <personFlow id="ped_SE_S" type="pedoni_mix" begin="0" end="3600" personsPerHour="130">
         <walk from="e_S_SE_TL_SE" to="e_TL_SE_TL_NE"/>
     </personFlow>
 

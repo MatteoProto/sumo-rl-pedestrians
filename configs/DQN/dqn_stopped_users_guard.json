@@ -19,7 +19,7 @@
     "min_green": 5,
     "max_green": 50,
     "use_gui": false,
-    "observation": "default",
+    "observation": "guard",
     "reward": {
       "name": "queue_vehicle_pedestrian",
       "vehicle_weight": 1.0,
@@ -56,8 +56,14 @@
     "checkpoint_every": 20,
     "save_sim_csv": false,
     "scenarios": [
-      "normal", "normal", "normal", "normal",
-      "high", "high", "high", "high"
+      "normal",
+      "normal",
+      "normal",
+      "normal",
+      "high",
+      "high",
+      "high",
+      "high"
     ]
   },
   "evaluation": {

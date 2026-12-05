@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 
 class Controller(ABC):
+    
     @abstractmethod
     def act(self, agent_id: str, observation, explore: bool) -> int:
         """Return the selected discrete action."""

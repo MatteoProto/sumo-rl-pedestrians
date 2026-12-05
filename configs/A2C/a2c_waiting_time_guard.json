@@ -19,7 +19,7 @@
     "min_green": 5,
     "max_green": 50,
     "use_gui": false,
-    "observation": "default",
+    "observation": "guard",
     "reward": {
       "name": "diff-waiting-time"
     },

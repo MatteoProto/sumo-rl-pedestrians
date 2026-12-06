@@ -1,31 +1,29 @@
 # Traffic Signal Control with Reinforcement Learning
 
-A SUMO traffic signal control project that considers both vehicles and pedestrians.
-The Grid4 network contains four interconnected intersections: `TL_NW`, `TL_NE`,
-`TL_SW`, and `TL_SE`.
+A traffic signal control project based on SUMO-RL, extended to jointly consider vehicles and pedestrians.
 
-The common experiment pipeline supports DQN, A2C, and a random policy. Fixed-Time
-is evaluated as a separate reference controller. DQN experiments include local,
-fully shared, and mixed rewards, with separate networks for the four agents.
-Parameter sharing is also available as a distinct controller setting.
+The Grid4 network contains four interconnected intersections: `TL_NW`, `TL_NE`, `TL_SW`, and `TL_SE`. The project compares independent Deep Q-Network (DQN) and Advantage Actor-Critic (A2C) agents with a Fixed-Time reference controller.
+
+The main experiments compare five configurations per algorithm, combining three reward definitions with optional Red Guard supervision.
 
 ## Code origins and attribution
 
-This project is developed in the `MatteoProto/sumo-rl-pedestrians` fork, based on
-[SUMO-RL by Lucas Alegre](https://github.com/LucasAlegre/sumo-rl).
-SUMO simulates traffic, including pedestrians; TraCI connects SUMO to Python.
-SUMO-RL provides the Gymnasium and PettingZoo interfaces used by the environment.
+This project is developed in the `MatteoProto/sumo-rl-pedestrians` fork, based on [SUMO-RL by Lucas Alegre](https://github.com/LucasAlegre/sumo-rl).
 
-The base `TrafficSignal` class comes from SUMO-RL. The project team extended the
-environment for pedestrian observations, rewards, and metrics, and implemented
-the learning algorithms using PyTorch for neural networks and gradients.
+SUMO provides the traffic simulation, including native pedestrian functionality. TraCI connects SUMO to Python. SUMO-RL provides the environment structure and Gymnasium and PettingZoo interfaces.
 
-The Red Guard supervisor and its pedestrian transition correction are project
-extensions developed with assistance. The earlier all-red hold corrected during
-testing belonged to the added supervisor, not to the original SUMO-RL class.
+Project extensions include:
+
+- Vehicle and pedestrian observations, rewards, and evaluation metrics.
+- DQN and A2C implementations using PyTorch.
+- The Red Guard supervisor and pedestrian crossing clearance management.
+- Reproducible accident and roadworks generation.
+- A common training, checkpoint evaluation, and reporting pipeline.
+- An optional experimental Spillback Guard.
+
 Retain the original software license and attribution.
 
-## Main directory structure
+## Project structure
 
 ```text
 algorithms/
@@ -33,35 +31,41 @@ algorithms/
   registry.py
   random_policy.py
   DQN/
-    __init__.py
     dqn.py
     dqn_controller.py
   A2C/
-    __init__.py
     a2c.py
     a2c_controller.py
+
 configs/
+  DQN/
+  A2C/
+
 features/
   road_events.py
   spillback_guard.py
+
 scripts/
-  diagnose_wait.py
   train.py
   evaluate.py
   compare.py
   compare_models.py
+  diagnose_wait.py
+
 traffic_experiments/
   config.py
-  core/rollout.py
+  core/
   environment/
-    factory.py
-    adapters.py
-  training/runner.py
-  testing/runner.py
+  training/
+    runner.py
+  testing/
+    runner.py
   evaluation/
+    checkpoints.py
     metrics.py
     report.py
     cross_model.py
+
 sumo_rl/
   environment/
     env.py
@@ -72,297 +76,500 @@ sumo_rl/
   nets/grid4/
     grid4.net.xml
     grid4_fixed.net.xml
-    grid4.sumocfg
     vtypes.xml
     routes/
       traffic_normal.rou.xml
       traffic_high.rou.xml
+
 train/
   DQN/train_dqn.py
   A2C/train_a2c.py
+
+dqn_experiments.ipynb
+a2c_experiments.ipynb
+
 outputs/
   experiments/
-  grid4/
+  figures/
 ```
 
-`algorithms/` contains the learning code. `traffic_experiments/` contains the
-shared simulation, training, evaluation, and reporting pipeline. JSON files in
-`configs/` define individual experiments. The former top-level `training/` and
-`evaluate/` directories have been replaced by this structure.
+`algorithms/` contains the learning methods. `traffic_experiments/` contains the common simulation, training, evaluation, and reporting pipeline.
 
-## Runtime and entry points
+Generated outputs are excluded from Git. Their availability depends on the experiments completed locally.
 
-Run the commands below from the project root, with the project's `.venv` configured,
-SUMO installed, and `SUMO_HOME` set. Dependencies include PyTorch, NumPy, pandas,
-Gymnasium, PettingZoo, TraCI, and sumolib. The local environment uses Python 3.13;
-`requirements.txt` records the project's pinned environment dependencies.
+## Requirements
 
-Use the common `scripts` entry points and choose the experiment explicitly with
-`--config`. The small launchers under `train/` select a configuration internally.
-In particular, `train/A2C/train_a2c.py` currently points to the DQN configuration
-`grid4_guard.json`; it must be updated to a dedicated A2C configuration before use.
-The registry selects the algorithm from `algorithm.name`, not from the launcher name.
+Run commands from the project root.
 
-## DQN configurations and training
+The project requires:
 
-| Configuration under `configs/` | Networks | Training reward | Red Guard |
-| --- | --- | --- | --- |
-| `grid4_guard.json` | Separate | Local | Enabled |
-| `grid4_cooperative_mixed.json` | Separate | 50% local + 50% team mean | Enabled |
-| `grid4_cooperative_shared_reward.json` | Separate | Team mean | Enabled |
-| `grid4_independent.json` | Separate | Local | Disabled |
-| `grid4_shared.json` | Shared weights | Local | Disabled |
-| `grid4_shared_guard.json` | Shared weights | Local | Enabled |
+- Python and the dependencies listed in `requirements.txt`.
+- SUMO, with `SUMO_HOME` configured.
+- PyTorch, NumPy, pandas, and Matplotlib.
+- Gymnasium, PettingZoo, TraCI, and sumolib.
 
-`cross_independent.json` defines a separate single-intersection experiment.
-Files ending in `_legacy_eval.json` describe evaluation settings for historical
-models; they are not recovered records of the original training configuration.
+The local development environment uses Python 3.13.
 
-For DQN, `algorithm.mode` controls parameter sharing: `independent` creates a
-network, target network, optimizer, and replay buffer for each agent; `shared`
-uses one set of these components across agents.
+Example dependency installation inside an activated virtual environment:
 
-The separate setting `algorithm.shared_reward_weight` controls reward sharing:
+```bash
+python -m pip install -r requirements.txt
+```
+
+DQN configurations use CPU by default. The supplied A2C configurations select CUDA. On a machine without CUDA support, set:
+
+```json
+"device": "cpu"
+```
+
+in the relevant algorithm configuration before starting the experiment. The controllers do not automatically fall back from CUDA to CPU.
+
+Use the common `scripts.train` and `scripts.evaluate` entry points with explicit experiment paths. The small launchers under `train/` contain hard-coded configuration paths; the launcher name alone does not determine the algorithm.
+
+## Network and traffic demand
+
+The network consists of four intersections arranged in a 2 × 2 grid. Demand includes heterogeneous vehicles and pedestrians.
+
+The current route files define eight vehicle flows and sixteen pedestrian flows over the interval from 0 to 3600 seconds.
+
+| Demand | Normal traffic | High traffic |
+| --- | ---: | ---: |
+| Vehicles per hour per flow | 260 | 520 |
+| Pedestrians per hour per flow | 130 | 260 |
+| Total configured vehicle demand per hour | 2080 | 4160 |
+| Total configured pedestrian demand per hour | 2080 | 4160 |
+
+Configured demand is distinct from the number of users that enter or complete their routes. Congestion may delay vehicle insertion beyond the simulation horizon.
+
+The simulation ends after 3600 seconds and does not include a final network-clearing phase.
+
+**Reproducibility:** route files are shared inputs. Changing their contents changes subsequent simulations, including evaluations of existing models. A saved configuration containing a route-file path does not preserve the previous contents of that file. Retain the corresponding repository revision and input files when archiving results.
+
+## Main experiment configurations
+
+Each algorithm has five independent-agent configurations:
+
+| Configuration | Reward identifier | Red Guard | Observation size |
+| --- | --- | --- | ---: |
+| Waiting Time | `diff-waiting-time` | Disabled | 38 |
+| Stopped Users | `queue_vehicle_pedestrian` | Disabled | 38 |
+| Waiting Time + Red Guard | `diff-waiting-time` | Enabled | 58 |
+| Stopped Users + Red Guard | `queue_vehicle_pedestrian` | Enabled | 58 |
+| Quadratic Waiting Time | `diff-quadratic-waiting-time` | Disabled | 38 |
+
+The corresponding files are:
+
+```text
+configs/DQN/
+  dqn_waiting_time.json
+  dqn_stopped_users.json
+  dqn_waiting_time_guard.json
+  dqn_stopped_users_guard.json
+  dqn_quadratic_waiting_time.json
+
+configs/A2C/
+  a2c_waiting_time.json
+  a2c_stopped_users.json
+  a2c_waiting_time_guard.json
+  a2c_stopped_users_guard.json
+  a2c_quadratic_waiting_time.json
+```
+
+Each intersection has its own agent and parameters. Agents interact through traffic flows, without joint action selection.
+
+### Observations and actions
+
+The base observation contains:
+
+- 13 components encoding the selected green configuration.
+- One minimum-green indicator.
+- 24 lane density and queue components.
+
+Red Guard configurations add 20 service timers, producing 58 input components per agent. Timers are normalized by the 120-second service threshold and clipped to `[0, 1]`.
+
+Each agent can request one of 13 signal configurations every 5 seconds. Transition constraints and enabled supervisors determine when and how requests are applied.
+
+### Reward definitions
+
+**Waiting Time** rewards reductions in a local waiting-time measure:
+
+```text
+reward = previous_wait_measure - current_wait_measure
+```
+
+The measure combines vehicle and pedestrian contributions and divides their sum by 100. Vehicle contributions use accumulated waiting time attributed to the current lane; pedestrian contributions use current waiting time.
+
+**Stopped Users** penalizes stopped vehicles and pedestrians:
+
+```text
+reward = -(stopped_vehicles + stopped_pedestrians) / 100
+```
+
+Both categories use a speed threshold of 0.1 m/s and unit weights. Identifiers are deduplicated within each intersection.
+
+**Quadratic Waiting Time** uses the difference between successive sums of squared individual waiting contributions, divided by 100. Individual contributions are squared before summation. Its scale is not equivalent to that of Waiting Time.
+
+Total rewards from different definitions are not directly comparable. Model selection should use common traffic metrics.
+
+## Training
+
+The main configurations use:
+
+| Setting | Value |
+| --- | --- |
+| Agents | Four independent agents |
+| Training episodes | 300 |
+| Episode duration | 3600 s |
+| Decision interval | 5 s |
+| Scenario schedule | Four normal episodes, then four high episodes |
+| Scenario totals | 152 normal and 148 high episodes |
+| Training events | None |
+| Base seed | 123 |
+| SUMO training seeds | 123–422 |
+| Checkpoint interval | Every 20 episodes |
+
+Python, NumPy, and PyTorch are seeded from `training.seed`. Episode `k`, numbered from 1, uses SUMO seed `123 + (k - 1)` with the supplied settings.
+
+### DQN hyperparameters
+
+| Parameter | Value |
+| --- | --- |
+| Hidden layers | 64, 64 with ReLU |
+| Optimizer | Adam |
+| Learning rate | 0.0005 |
+| Discount factor | 0.99 |
+| Replay capacity | 20,000 transitions per agent |
+| Batch size | 64 |
+| Online update | Every 4 decision steps, once enough transitions are available |
+| Target synchronization | Every 500 online updates per network |
+| Initial epsilon | 1.0 |
+| Epsilon decay | ×0.90 after each episode |
+| Minimum epsilon | 0.05 |
+
+Example:
+
+```bash
+python -m scripts.train \
+  --config configs/DQN/dqn_stopped_users_guard.json
+```
+
+### A2C hyperparameters
+
+| Parameter | Value |
+| --- | --- |
+| Hidden layers | 64, 64 with ReLU |
+| Optimizer | Adam |
+| Learning rate | 0.0007 |
+| Discount factor | 0.99 |
+| Rollout length | 5 decision steps |
+| Value loss coefficient | 0.5 |
+| Entropy coefficient | 0.01 |
+| Maximum gradient norm | 0.5 |
+
+Each intersection has a separate actor–critic network. The hidden representation is shared between the actor and critic within that agent.
+
+Example:
+
+```bash
+python -m scripts.train \
+  --config configs/A2C/a2c_waiting_time.json
+```
+
+### Training outputs
+
+The output path is determined by:
+
+```text
+experiment.output_dir / experiment.name
+```
+
+Normally:
+
+```text
+outputs/experiments/<experiment_name>/
+  config.json
+  training_history.csv
+  training_losses.csv
+  checkpoints/
+    episode_0020/
+    ...
+    episode_0300/
+  models/
+```
+
+A complete run produces 15 checkpoints and a final model. Checkpoints are stages of the same training, not independent training runs.
+
+Training refuses to overwrite an existing run directory. Change `experiment.name` when starting a separate experiment.
+
+Per-episode simulation CSVs are controlled by `training.save_sim_csv`; the main configurations disable them. Evaluation cases retain their own simulation CSVs.
+
+Saved checkpoints contain model weights and metadata, not all optimizer, replay-buffer, and random-generator states required for exact training continuation.
+
+## Evaluation without events
+
+Evaluation keeps weights fixed:
+
+- DQN selects the action with the highest Q-value, with epsilon set to zero.
+- A2C selects the most probable action without sampling.
+
+The standard evaluation uses scenarios `normal` and `high` and SUMO seeds `42, 43, 44, 45, 46`.
+
+### Final model evaluation
+
+The CLI evaluates the final model saved under `models/`:
+
+```bash
+python -m scripts.evaluate \
+  --run outputs/experiments/dqn_stopped_users_guard_300 \
+  --tag final_without_events \
+  --scenarios normal high \
+  --seeds 42 43 44 45 46 \
+  --controllers model fixed
+```
+
+Replace the run path with the actual experiment directory.
+
+This evaluates one learned model in ten cases, plus the requested Fixed-Time cases. It does not scan all checkpoints.
+
+### Complete checkpoint scan
+
+Use the Python API to evaluate all saved checkpoints:
+
+```python
+from pathlib import Path
+import pandas as pd
+
+from traffic_experiments.evaluation.checkpoints import (
+    evaluate_checkpoints,
+)
+
+run = Path("outputs/experiments/dqn_stopped_users_guard_300")
+
+aggregate_path = evaluate_checkpoints(
+    run,
+    tag="checkpoint_scan",
+    scenarios=["normal", "high"],
+    seeds=[42, 43, 44, 45, 46],
+)
+
+metrics = pd.read_csv(aggregate_path)
+```
+
+A complete scan evaluates 15 checkpoints in ten cases each: **150 learned-model simulations**, plus Fixed-Time reference evaluations computed or reused when compatible.
+
+Results are stored in:
+
+```text
+evaluations/
+  checkpoint_scan_episode_0020/
+  ...
+  checkpoint_scan_episode_0300/
+  checkpoint_scan_analysis/
+    checkpoints_aggregate.csv
+```
+
+A scan can take substantially longer than evaluating only the final model.
+
+### Loading and plotting a completed scan
+
+```python
+from traffic_experiments.evaluation.checkpoints import (
+    load_checkpoint_metrics,
+    plot_checkpoint_metrics,
+)
+
+metrics = load_checkpoint_metrics(run)
+plot_checkpoint_metrics(metrics, "DQN - Stopped Users + Red Guard")
+```
+
+`load_checkpoint_metrics` uses the checkpoint evaluation pipeline. Compatible completed results are reused; missing evaluations may be started.
+
+Use a separate run or evaluation tag when changing experimental conditions. Never mix results generated from different traffic inputs.
+
+## Accidents and roadworks
+
+Event generation is controlled by an event seed, separate from the SUMO simulation seed.
+
+On the current Grid4 network:
+
+- Event seed `0` selects roadworks.
+- Event seed `1` selects an accident.
+- Zero is a valid event seed and does not disable events.
+
+Roadworks are scheduled from 600 to 2400 seconds, with diversion information activated 60 seconds before closure. Diversions retain the original destination.
+
+The accident requests insertion of a stopped vehicle at 900 seconds, with a 600-second stop. Actual obstruction times must be checked in the generated outputs.
+
+For one selected model:
+
+```python
+from traffic_experiments.testing.runner import evaluate
+
+# Set this to the checkpoint selected from the completed scan.
+checkpoint = run / "checkpoints" / "episode_0200"
+
+evaluate(
+    run,
+    tag=f"road_events_{checkpoint.name}",
+    scenarios=["normal", "high"],
+    seeds=[42, 43, 44, 45, 46],
+    event_seeds=[0, 1],
+    controllers=["model"],
+    model_directory=checkpoint,
+)
+```
+
+The checkpoint number above is an example, not an automatic selection.
+
+The full event evaluation contains 20 simulations per model:
+
+```text
+2 scenarios × 5 SUMO seeds × 2 event seeds
+```
+
+Aggregate each scenario and event separately. The two event seeds represent two different perturbations, not two repetitions of each event type.
+
+Generated files include event configuration details, additional XML, diversion logs where applicable, and accident stop information. Compare controllers using matching demand, seeds, event locations, and timing parameters.
+
+Existing evaluation tags cannot be overwritten.
+
+## Fixed-Time reference
+
+RL uses `grid4.net.xml`; Fixed-Time uses `grid4_fixed.net.xml`. The networks retain the same road geometry and connections but use different signal programs.
+
+The Fixed-Time program contains four main phases of 30 seconds, each followed by a 5-second transition:
+
+```text
+Cycle duration = 4 × 30 + 4 × 5 = 140 seconds
+```
+
+All intersections use the same program with zero initial offset. The plan is not optimized separately for each demand scenario.
+
+Permissive turns must yield. Pedestrian entry closes during the second phase of each axis, leaving 35 seconds before the perpendicular axis opens. This fixed allowance differs from Red Guard's occupancy-based crossing clearance.
+
+Only use Fixed-Time results generated with compatible network, route, timing, and metric definitions. Claims about event performance require corresponding paired event evaluations.
+
+## Red Guard
+
+Red Guard monitors vehicle and pedestrian movements with demand at each intersection.
+
+It tracks time without protected green using a 120-second service target. Protected green resets the relevant timer; permissive green does not. Timers also reset when demand disappears.
+
+The supervisor can replace the requested action with a phase from a service plan. Planning accounts for transition times and estimated pedestrian clearance, using a pedestrian speed of 0.8 m/s.
+
+When a pedestrian green closes, new entries are blocked. New conflicting greens wait until the affected crossings are clear. Compatible greens can be retained; otherwise an all-red interval may be required.
+
+Crossing clearance takes precedence over the estimated service deadline.
+
+The service target is not a guarantee that every individual waits less than 120 seconds. Evaluations of guarded configurations concern the complete policy–supervisor system and include the additional timer observations.
+
+## Experimental Spillback Guard
+
+`features/spillback_guard.py` implements an optional evaluation-only downstream-drain supervisor.
+
+It is distinct from Red Guard and from cooperative learning. It is enabled through:
+
+```text
+environment.spillback_guard.enabled
+```
+
+The supervisor detects a stopped lane-head vehicle with prolonged waiting and insufficient space on its receiving lane. It requests downstream service to release space and limits competing upstream inflows before requesting service for the waiting vehicle.
+
+Requests still pass through the normal signal and Red Guard logic; they cannot bypass pedestrian clearance or signal transition constraints.
+
+The supplied trial configuration is:
+
+```text
+configs/grid4_spillback_trial.json
+```
+
+It bounds interventions and applies cooldown periods. Training with this supervisor enabled is explicitly rejected.
+
+Spillback Guard requires dedicated experiments to establish its effects on throughput, waiting times, other movements, and pedestrian service. Its results must remain separate from evaluations without this additional supervisor.
+
+Diagnostics include:
+
+```text
+spillback_events.csv
+spillback_vehicle_peaks.csv
+```
+
+## Additional controller options
+
+The DQN implementation also supports parameter sharing and cooperative reward mixing. These are separate settings.
+
+`algorithm.mode` controls parameter sharing:
+
+- `independent`: separate networks, optimizers, and replay buffers.
+- `shared`: shared network parameters and associated learning components.
+
+`algorithm.shared_reward_weight` controls reward mixing:
 
 ```text
 team_reward = mean(local_rewards)
 training_reward_i = (1 - weight) * local_reward_i + weight * team_reward
 ```
 
-Weights `0`, `0.5`, and `1` select local, mixed, and fully shared rewards.
-The cooperative DQN experiments use `mode="independent"` to retain four separate
-networks while sharing the objective. Parameter sharing alone does not introduce
-the team-mean reward. This reward-sharing setting is implemented in the DQN
-controller; A2C cooperation requires its own configuration and implementation.
+Weights `0`, `0.5`, and `1` select local, mixed, and team-mean rewards.
 
-Train independent DQN with Red Guard:
+Reward sharing does not concatenate the observations of the four intersections. Parameter sharing alone does not introduce a team reward.
 
-```bash
-PYTHONPATH=. ./.venv/bin/python3 -m scripts.train --config configs/grid4_guard.json
-```
+The five main configurations use independent agents and local rewards. Additional controller options should be evaluated separately rather than treated as part of that comparison.
 
-Train mixed-reward cooperative DQN:
+## Metrics
 
-```bash
-PYTHONPATH=. ./.venv/bin/python3 -m scripts.train --config configs/grid4_cooperative_mixed.json
-```
+Evaluation summaries include:
 
-The guarded Grid4 DQN configurations use the following settings:
+- Time-averaged active-vehicle and active-pedestrian waiting times.
+- Time-averaged stopped-user counts.
+- Mean vehicle speed.
+- Vehicle and pedestrian arrivals.
+- Vehicle entry backlog.
+- Individual waiting-time P95 and maxima.
+- Teleport diagnostics.
 
-| Parameter | Value |
-| --- | --- |
-| Observation / action dimensions | 58 / 13 per intersection |
-| Hidden layers | Two layers of 64 units, ReLU |
-| Episodes | 120 from scratch: 60 normal and 60 high |
-| Scenario schedule | Four normal episodes followed by four high episodes |
-| Episode duration / decision interval | 3600 s / 5 s |
-| Minimum green / yellow | 5 s / 2 s |
-| Optimizer / learning rate | Adam / 0.0005 |
-| Gamma / batch size / replay capacity | 0.99 / 64 / 20,000 |
-| Online update | Every 4 joint environment steps |
-| Target synchronization | Every 500 online updates per network |
-| Epsilon | Starts at 1.0; multiplied by 0.90 per episode; minimum 0.05 |
-| Local reward | `-(stopped_vehicles + stopped_pedestrians) / 100` |
-| Checkpoint interval | Every 20 episodes |
+Mean waiting times concern users currently present in the network, not total completed-trip delay.
 
-The local reward counts users moving below 0.1 m/s, deduplicated within each
-intersection. Vehicles and pedestrians have equal weights in these configurations.
-The guarded observation contains 38 base features and 20 service timers.
+P95 and maxima summarize each user's peak observed current waiting time, including unfinished users. The mean of per-simulation P95 values is not a pooled percentile; the mean of per-simulation maxima is not the absolute worst case.
 
-The common trainer seeds Python, NumPy, and PyTorch from `training.seed` and uses
-`seed + episode_index` for SUMO. The historical scripts used random SUMO seeds;
-the new pipeline does not promise identical training trajectories.
+**Backlog** refers to vehicles waiting to enter the network. Vehicles and pedestrians still travelling inside the network are separate quantities.
 
-New experiments are written to `experiment.output_dir/experiment.name`, normally
-under `outputs/experiments/`. Training refuses to overwrite an existing directory.
-Outputs include `config.json`, `training_history.csv`, `training_losses.csv`,
-per-episode simulation data, checkpoints, and final models. Checkpoints contain
-weights and metadata, not the optimizer, replay buffer, and random-generator
-states needed for exact training continuation.
+Global stopped-user metrics use speed thresholds of 0.1 m/s for vehicles and 0.01 m/s for pedestrians. The local Stopped Users reward uses 0.1 m/s for both categories.
 
-A2C uses the same common runner with `algorithm.name="a2c"`. Its dedicated JSON
-configuration and hyperparameters must be agreed with the A2C implementation owner.
+Read waiting times together with arrivals, entry backlog, and remaining users. Low internal waiting times do not establish that all demand was served.
 
-## Red Guard and pedestrian transitions
+## Comparison reports
 
-The environment factory activates Red Guard after each reset and recomputes the
-initial observations. Its implementation is in `sumo_rl/environment/red_guard.py`,
-used by `TrafficSignal`.
-
-The supervisor monitors a 120 s target without protected green for movements
-with demand. It can replace an agent's requested phase with a service phase.
-This is not a guarantee that every individual vehicle or pedestrian waits less
-than 120 s.
-
-When a transition closes a pedestrian signal, new entries are stopped. After
-yellow, greens common to the old and new configurations can be retained; new
-greens wait until the affected crossings clear. Crossing clearance takes priority
-over the service target. Results therefore describe the learned policy together
-with its configured supervisor.
-
-## Experimental downstream-drain supervisor
-
-`features/spillback_guard.py` provides an optional, evaluation-only coordinated
-supervisor. It uses existing DQN weights and is disabled unless
-`environment.spillback_guard.enabled` is true. It is distinct from the original
-independent policy and from cooperative reward learning.
-
-The trial detects a stopped lane-head vehicle waiting at least 120 s near its
-signal, with insufficient room on its receiving lane. It requests a phase at the
-next intersection to drain that lane, limits competing inflows at the upstream
-intersection, then requests service for the waiting vehicle once space is
-available. Requests still pass through the normal TrafficSignal and Red Guard
-logic. They cannot bypass yellow times or pedestrian clearance.
-
-The supplied configuration, `configs/grid4_spillback_trial.json`, limits each
-intervention to 30 s, with a 15 s cooldown per upstream intersection. The 120 s
-value is a trigger, not an individual waiting-time guarantee. This bounded trial
-does not handle arbitrary multi-hop gridlock. Training with this option enabled
-is explicitly rejected.
+For an evaluation tag containing paired `model` and `fixed` cases:
 
 ```bash
-PYTHONPATH=. ./.venv/bin/python3 -m scripts.evaluate --run outputs/grid4/dqn_independent_final --config configs/grid4_spillback_trial.json --tag spillback_normal45_work0 --actions
+python -m scripts.compare \
+  --run outputs/experiments/dqn_stopped_users_guard_300 \
+  --tag final_without_events
 ```
 
-Defaults select normal traffic, SUMO seed 45, event seed 0, and the model only.
-Use `--scenarios high` with a different tag to evaluate the same event on high
-traffic. Keep these results separate from the original controller evaluations.
-
-In the initial normal/seed-45/roadworks case, two interventions reduced maximum
-vehicle wait from 699 s to 157 s and mean active-vehicle wait from 14.39 s to
-7.82 s. The corresponding high-traffic trial did not improve aggregate metrics.
-These are preliminary case results, not evidence of a general improvement.
-
-Each trial writes `spillback_events.csv` with requested and observed signal
-information, and `spillback_vehicle_peaks.csv` with per-vehicle maximum waits.
-`actions.csv` continues to record the learned policy's original requested actions;
-coordinator requests are recorded separately in the spillback log.
-
-For detailed read-only diagnosis, `scripts/diagnose_wait.py` uses the common
-evaluation pipeline and logs waits above its threshold, vehicle IDs, routes,
-lanes, leaders, and signals. Its `--help` lists the available options. Keep the
-original long-wait diagnosis when reporting the supervisor's motivation.
-
-## Fixed-Time reference
-
-RL training and evaluation use `grid4.net.xml`, with 13 available phase requests.
-The factory selects `grid4_fixed.net.xml` when evaluating `--controllers fixed`.
-Both files retain the same road geometry and connections.
-
-The updated Fixed-Time program has four main greens of 30 s, each followed by a
-5 s transition, at every intersection: a 140 s cycle. Turning movements use
-permissive green and must yield. Pedestrian entry closes during the second green
-of each axis, leaving 35 s before the transverse axis opens. This static allowance
-is distinct from the RL supervisor's occupancy-based crossing clearance.
-
-The new program has passed structural checks and completed paired evaluations
-against the historical independent DQN: normal traffic on seeds 42 and 43, high
-traffic on seeds 45 and 46, and both traffic levels with SUMO seed 45 and event
-seeds 0 (roadworks) and 1 (accident). These cases do not establish exhaustive
-coverage or a universal ranking of controllers.
-Earlier Fixed-Time results refer to the former program and must not be presented
-as measurements of the updated one. Fixed-Time is a reference, not an optimized
-signal plan.
-
-## Evaluation
-
-Evaluation keeps model weights fixed. DQN uses greedy actions (`epsilon=0`).
-For a model trained by the common runner, the saved `config.json` supplies the
-settings:
-
-```bash
-PYTHONPATH=. ./.venv/bin/python3 -m scripts.evaluate --run outputs/experiments/grid4_guard --tag baseline4 --scenarios normal high --seeds 42 43 --controllers model fixed
-```
-
-Historical DQN models remain in their original directories, with one
-`TL_*_dqn_model.pth` file per agent. They can be evaluated directly without
-conversion or retraining, using an explicit matching configuration:
-
-```bash
-PYTHONPATH=. ./.venv/bin/python3 -m scripts.evaluate --run outputs/grid4/dqn_independent_final --config configs/grid4_independent_legacy_eval.json --tag baseline4 --scenarios high --seeds 45 --controllers model fixed
-```
-
-For the historical mixed cooperative model:
-
-```bash
-PYTHONPATH=. ./.venv/bin/python3 -m scripts.evaluate --run outputs/grid4/dqn_cooperative_mixed_120 --config configs/grid4_cooperative_mixed_legacy_eval.json --tag baseline4 --scenarios high --seeds 45 --controllers model fixed
-```
-
-The loader checks agent files and network dimensions. Matching dimensions do not
-prove that observation semantics or environment settings match: verify the supplied
-configuration. Historical evaluation configurations retain `diff-waiting-time`
-for the logged reward; its totals are not directly comparable to queue-reward
-training returns.
-
-Results are saved below the selected run directory:
+The command produces:
 
 ```text
-evaluations/<tag>/
-  evaluation_config.json
-  summary.csv
-  model/<scenario>/seed_<seed>/
-  fixed/<scenario>/seed_<seed>/
+aggregate.csv
+paired_differences.csv
 ```
 
-Each case contains `summary.json` and a simulation CSV. RL cases with Red Guard
-also contain `simulation_TL_*_guard_events.csv` and
-`simulation_TL_*_guard_summary.csv`. `--actions` records requested actions.
-An existing evaluation tag cannot be overwritten; select a new tag for a new run.
+Differences are model minus Fixed-Time, paired by scenario, SUMO seed, and event seed.
 
-### Accidents and roadworks
-
-Add `--event-seeds` to select reproducible generated events:
+For compatible experiments:
 
 ```bash
-PYTHONPATH=. ./.venv/bin/python3 -m scripts.evaluate --run outputs/grid4/dqn_independent_final --config configs/grid4_independent_legacy_eval.json --tag baseline4_events --scenarios high --seeds 45 --controllers model fixed --event-seeds 0 1
+python -m scripts.compare_models \
+  --runs <run1> <run2> \
+  --tag <evaluation_tag>
 ```
 
-`features/road_events.py` selects both event type and lane. On the current Grid4
-network, event seed 0 selects roadworks on `e_TL_SW_TL_NW_2`, from 600 to 2400 s;
-event seed 1 selects an accident. Zero is a valid event seed, not a way to disable
-events. Without `--event-seeds`, the supplied configurations use no events.
+Cross-model comparison requires saved run configurations and matching evaluation cases.
 
-The generator saves the additional XML and `event.json` in each case directory.
-Roadworks receive advance diversion information, with legal routes and unchanged
-destinations. `event_diversions.csv` records the detours. `event_stops.xml` can be
-used to check the actual stop timing of the accident vehicle. Match traffic seeds,
-event seeds, and generated event details when comparing controllers.
+Report variability across simulation seeds separately from variability across independent training runs. Cases used to select checkpoints are validation cases, not an independent final test.
 
-## Metrics and comparison reports
-
-`summary.csv` reports time-averaged active-user waiting times, stopped-user counts,
-vehicle speed, final arrivals, entry backlog, and teleport counts. Waiting-time
-means concern users present in the network, not completed-trip delays for the
-entire requested demand. Individual maximum and p95 waits summarize the peak
-waiting times observed for users during the simulation.
-
-Read waits together with arrivals and backlog: low internal waiting time can
-coexist with demand unable to enter. Individual waits and Red Guard service gaps
-are different quantities. Variability across SUMO evaluation seeds is not the
-same as variability across independently trained models.
-
-For an evaluation tag containing matched `model` and `fixed` cases:
-
-```bash
-PYTHONPATH=. ./.venv/bin/python3 -m scripts.compare --run outputs/grid4/dqn_independent_final --tag baseline4
-```
-
-This produces `aggregate.csv` and `paired_differences.csv` inside the evaluation
-directory. Differences are model minus fixed and are paired by scenario, traffic
-seed, and event seed. Inspect backlog in `summary.csv` alongside these reports.
-
-For multiple experiments trained with the common runner, use
-`python -m scripts.compare_models --runs <run1> <run2> --tag <tag>`.
-The tool expects saved training configurations and matching evaluation case sets;
-it currently requires a root `config.json` even for historical runs that have an
-evaluation snapshot. Keep historical training provenance separate rather than
-inventing a missing training configuration to satisfy this requirement.
-
-Historical independent, cooperative, and roadworks validation cases reproduced
-their earlier simulation metrics after the pipeline migration. These checks
-validate compatibility for those cases, not a new training or final test campaign.
-
-## Citing the original framework
+## Citing SUMO-RL
 
 ```bibtex
 @misc{AlegreSUMORL,
